@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="лаба3ПИ.Tests/лаба3ПИ.Tests.csproj" />
+  <Project Path="лаба3ПИ/лаба3ПИ.csproj" />
+</Solution>

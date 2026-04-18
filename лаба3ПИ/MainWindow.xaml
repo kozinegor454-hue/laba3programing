@@ -1,0 +1,409 @@
+<Window x:Class="лаба3ПИ.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:models="clr-namespace:лаба3ПИ.Models"
+        mc:Ignorable="d"
+        Title="Task Flow Board"
+        Height="760"
+        Width="1280"
+        MinHeight="680"
+        MinWidth="1120"
+        WindowStartupLocation="CenterScreen"
+        Background="#FFF4EFE7">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="#FFF6F2EC" />
+            <Setter Property="Background" Value="#FF22333B" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="14">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FF395B64" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="GhostButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Foreground" Value="#FF22333B" />
+            <Setter Property="Background" Value="#FFEAE0D5" />
+        </Style>
+
+        <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#FF8C1C13" />
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#FFFCFAF6" />
+            <Setter Property="Foreground" Value="#FF22333B" />
+            <Setter Property="BorderBrush" Value="#FFD2C1B3" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#FF22333B" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,0,16" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemBorder"
+                                Background="#FFFCFAF6"
+                                BorderBrush="#00FFFFFF"
+                                BorderThickness="1.5"
+                                CornerRadius="22"
+                                Padding="18">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#FF395B64" />
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#FFF6F0E8" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#FFF7F2EA" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Padding="28"
+                CornerRadius="30"
+                Margin="0,0,0,20">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#FF22333B" Offset="0" />
+                    <GradientStop Color="#FF395B64" Offset="0.55" />
+                    <GradientStop Color="#FF5C6B73" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+                    <TextBlock Text="Task Flow Board"
+                               Foreground="#FFF6F2EC"
+                               FontSize="34"
+                               FontWeight="Bold" />
+                    <TextBlock Margin="0,8,0,0"
+                               Text="MVVM ToDo-приложение с локальным сохранением, фильтрами и асинхронными операциями."
+                               Foreground="#FFEAE0D5"
+                               FontSize="15" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Border Background="#33F6F2EC"
+                            CornerRadius="16"
+                            Padding="18,12"
+                            Margin="0,0,12,0">
+                        <StackPanel>
+                            <TextBlock Text="Всего"
+                                       Foreground="#FFEAE0D5"
+                                       FontSize="12" />
+                            <TextBlock Text="{Binding TotalCount}"
+                                       Foreground="#FFFFFFFF"
+                                       FontSize="24"
+                                       FontWeight="Bold" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#33F6F2EC"
+                            CornerRadius="16"
+                            Padding="18,12"
+                            Margin="0,0,12,0">
+                        <StackPanel>
+                            <TextBlock Text="Активные"
+                                       Foreground="#FFEAE0D5"
+                                       FontSize="12" />
+                            <TextBlock Text="{Binding ActiveCount}"
+                                       Foreground="#FFFFFFFF"
+                                       FontSize="24"
+                                       FontWeight="Bold" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#33F6F2EC"
+                            CornerRadius="16"
+                            Padding="18,12">
+                        <StackPanel>
+                            <TextBlock Text="Готовые"
+                                       Foreground="#FFEAE0D5"
+                                       FontSize="12" />
+                            <TextBlock Text="{Binding CompletedCount}"
+                                       Foreground="#FFFFFFFF"
+                                       FontSize="24"
+                                       FontWeight="Bold" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1"
+                Background="#FFFCFAF6"
+                CornerRadius="22"
+                Padding="18"
+                Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Все"
+                            Command="{Binding ToggleFilterCommand}"
+                            CommandParameter="{x:Static models:TaskFilter.All}" />
+                    <Button Content="Активные"
+                            Command="{Binding ToggleFilterCommand}"
+                            CommandParameter="{x:Static models:TaskFilter.Active}"
+                            Style="{StaticResource GhostButtonStyle}" />
+                    <Button Content="Выполненные"
+                            Command="{Binding ToggleFilterCommand}"
+                            CommandParameter="{x:Static models:TaskFilter.Completed}"
+                            Style="{StaticResource GhostButtonStyle}" />
+                </StackPanel>
+
+                <Border Grid.Column="1"
+                        Background="#FFF4EFE7"
+                        CornerRadius="14"
+                        Padding="14,10">
+                    <TextBlock Text="{Binding StatusMessage}"
+                               Foreground="#FF22333B"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               MaxWidth="320" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.35*" />
+                <ColumnDefinition Width="0.9*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Background="#FFFCFAF6"
+                    CornerRadius="26"
+                    Padding="22"
+                    Margin="0,0,20,0">
+                <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Top"
+                                Orientation="Horizontal"
+                                Margin="0,0,0,18">
+                        <Button Content="Новая задача"
+                                Command="{Binding NewTaskCommand}" />
+                        <Button Content="Удалить выбранную"
+                                Command="{Binding DeleteSelectedTaskCommand}"
+                                Style="{StaticResource DangerButtonStyle}" />
+                        <Button Content="Удалить отмеченные"
+                                Command="{Binding DeleteMarkedTasksCommand}"
+                                Style="{StaticResource GhostButtonStyle}" />
+                    </StackPanel>
+
+                    <Grid>
+                        <ListBox ItemsSource="{Binding VisibleTasks}"
+                                 SelectedItem="{Binding SelectedTask, Mode=TwoWay}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <CheckBox VerticalAlignment="Top"
+                                                  Margin="0,4,16,0"
+                                                  IsChecked="{Binding IsMarkedForDeletion, Mode=TwoWay}" />
+
+                                        <StackPanel Grid.Column="1">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Title}"
+                                                           Foreground="#FF22333B"
+                                                           FontSize="20"
+                                                           FontWeight="SemiBold" />
+                                                <Border Background="#FFEAE0D5"
+                                                        CornerRadius="999"
+                                                        Padding="10,4"
+                                                        Margin="12,0,0,0">
+                                                    <TextBlock Text="{Binding StatusText}"
+                                                               Foreground="#FF22333B"
+                                                               FontSize="12"
+                                                               FontWeight="Medium" />
+                                                </Border>
+                                            </StackPanel>
+
+                                            <TextBlock Margin="0,8,0,0"
+                                                       Text="{Binding Description}"
+                                                       Foreground="#FF5C6B73"
+                                                       FontSize="14"
+                                                       TextWrapping="Wrap"
+                                                       Visibility="{Binding HasDescription, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                                            <TextBlock Margin="0,12,0,0"
+                                                       Text="{Binding CreatedAtText, StringFormat=Создана: {0}}"
+                                                       Foreground="#FF8B6F57"
+                                                       FontSize="12" />
+                                        </StackPanel>
+
+                                        <Border Grid.Column="2"
+                                                Width="14"
+                                                Height="14"
+                                                VerticalAlignment="Top"
+                                                HorizontalAlignment="Right"
+                                                CornerRadius="7">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#FFB7A99A" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                            <Setter Property="Background" Value="#FF5E8C61" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <Border Background="#66F4EFE7"
+                                CornerRadius="22"
+                                Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <StackPanel HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                <ProgressBar IsIndeterminate="True"
+                                             Width="200"
+                                             Height="8" />
+                                <TextBlock Margin="0,14,0,0"
+                                           Text="{Binding BusyMessage}"
+                                           Foreground="#FF22333B"
+                                           FontSize="14"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="1"
+                    Background="#FF22333B"
+                    CornerRadius="26"
+                    Padding="24">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Editor.EditorTitle}"
+                                   Foreground="#FFF6F2EC"
+                                   FontSize="26"
+                                   FontWeight="Bold" />
+                        <TextBlock Margin="0,8,0,0"
+                                   Text="Выберите задачу из списка для редактирования или заполните форму для создания новой."
+                                   Foreground="#FFEAE0D5"
+                                   FontSize="14"
+                                   TextWrapping="Wrap" />
+
+                        <TextBlock Margin="0,28,0,0"
+                                   Text="Название"
+                                   Foreground="#FFF6F2EC"
+                                   FontWeight="SemiBold" />
+                        <TextBox Text="{Binding Editor.Title, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="100" />
+                        <TextBlock Margin="0,6,0,0"
+                                   Text="{Binding Editor.TitleLength, StringFormat=Символов: {0}/100}"
+                                   Foreground="#FFD2C1B3"
+                                   FontSize="12" />
+
+                        <TextBlock Margin="0,20,0,0"
+                                   Text="Описание"
+                                   Foreground="#FFF6F2EC"
+                                   FontWeight="SemiBold" />
+                        <TextBox Text="{Binding Editor.Description, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="500"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 MinHeight="140" />
+                        <TextBlock Margin="0,6,0,0"
+                                   Text="{Binding Editor.DescriptionLength, StringFormat=Символов: {0}/500}"
+                                   Foreground="#FFD2C1B3"
+                                   FontSize="12" />
+
+                        <CheckBox Margin="0,22,0,0"
+                                  Foreground="#FFF6F2EC"
+                                  IsChecked="{Binding Editor.IsCompleted, Mode=TwoWay}"
+                                  Content="Задача выполнена" />
+
+                        <Border Margin="0,22,0,0"
+                                Background="#33F6F2EC"
+                                CornerRadius="18"
+                                Padding="16">
+                            <TextBlock Text="{Binding Editor.ValidationMessage}"
+                                       Foreground="#FFF6F2EC"
+                                       FontSize="13"
+                                       TextWrapping="Wrap" />
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,28,0,0">
+                            <Button Content="{Binding Editor.SaveButtonText}"
+                                    Command="{Binding SaveTaskCommand}" />
+                            <Button Content="Очистить форму"
+                                    Command="{Binding NewTaskCommand}"
+                                    Style="{StaticResource GhostButtonStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
