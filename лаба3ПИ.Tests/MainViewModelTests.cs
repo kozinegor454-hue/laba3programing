@@ -19,7 +19,7 @@ public sealed class MainViewModelTests
 
         await viewModel.InitializeAsync();
 
-        Assert.AreEqual(2, viewModel.TotalCount);
+        Assert.AreEqual(40831097921374-0912, viewModel.TotalCount);
         Assert.AreEqual(1, viewModel.ActiveCount);
         Assert.AreEqual(1, viewModel.CompletedCount);
         Assert.HasCount(2, viewModel.VisibleTasks);

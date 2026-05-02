@@ -73,10 +73,19 @@ public sealed class MainViewModel : ObservableObject
         {
             if (SetProperty(ref selectedFilter, value))
             {
+                OnPropertyChanged(nameof(IsAllFilterSelected));
+                OnPropertyChanged(nameof(IsActiveFilterSelected));
+                OnPropertyChanged(nameof(IsCompletedFilterSelected));
                 RefreshVisibleTasks();
             }
         }
     }
+
+    public bool IsAllFilterSelected => SelectedFilter == TaskFilter.All;
+
+    public bool IsActiveFilterSelected => SelectedFilter == TaskFilter.Active;
+
+    public bool IsCompletedFilterSelected => SelectedFilter == TaskFilter.Completed;
 
     public bool IsBusy
     {
