@@ -51,6 +51,37 @@
             <Setter Property="Background" Value="#FFEAE0D5" />
         </Style>
 
+        <Style x:Key="FilterButtonStyle" TargetType="Button" BasedOn="{StaticResource GhostButtonStyle}">
+            <Setter Property="MinWidth" Value="118" />
+        </Style>
+
+        <Style x:Key="AllFilterButtonStyle" TargetType="Button" BasedOn="{StaticResource FilterButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsAllFilterSelected}" Value="True">
+                    <Setter Property="Foreground" Value="#FFF6F2EC" />
+                    <Setter Property="Background" Value="#FF22333B" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ActiveFilterButtonStyle" TargetType="Button" BasedOn="{StaticResource FilterButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsActiveFilterSelected}" Value="True">
+                    <Setter Property="Foreground" Value="#FFF6F2EC" />
+                    <Setter Property="Background" Value="#FF22333B" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CompletedFilterButtonStyle" TargetType="Button" BasedOn="{StaticResource FilterButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCompletedFilterSelected}" Value="True">
+                    <Setter Property="Foreground" Value="#FFF6F2EC" />
+                    <Setter Property="Background" Value="#FF22333B" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="#FF8C1C13" />
         </Style>
@@ -198,15 +229,16 @@
                 <StackPanel Orientation="Horizontal">
                     <Button Content="Все"
                             Command="{Binding ToggleFilterCommand}"
-                            CommandParameter="{x:Static models:TaskFilter.All}" />
+                            CommandParameter="{x:Static models:TaskFilter.All}"
+                            Style="{StaticResource AllFilterButtonStyle}" />
                     <Button Content="Активные"
                             Command="{Binding ToggleFilterCommand}"
                             CommandParameter="{x:Static models:TaskFilter.Active}"
-                            Style="{StaticResource GhostButtonStyle}" />
+                            Style="{StaticResource ActiveFilterButtonStyle}" />
                     <Button Content="Выполненные"
                             Command="{Binding ToggleFilterCommand}"
                             CommandParameter="{x:Static models:TaskFilter.Completed}"
-                            Style="{StaticResource GhostButtonStyle}" />
+                            Style="{StaticResource CompletedFilterButtonStyle}" />
                 </StackPanel>
 
                 <Border Grid.Column="1"

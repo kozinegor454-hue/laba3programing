@@ -1,0 +1,18 @@
+stages:
+  - test
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+run-tests:
+  stage: test
+  script:
+    - dotnet restore "лаба3ПИ.slnx"
+    - dotnet test "лаба3ПИ.Tests/лаба3ПИ.Tests.csproj" --configuration Release --logger "trx"
+  artifacts:
+    when: always
+    paths:
+      - лаба3ПИ.Tests/TestResults/
+    expire_in: 7 days
